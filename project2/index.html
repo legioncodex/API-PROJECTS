@@ -1,0 +1,49 @@
+<!doctype html>
+<html>
+  <body>
+    <h1>Restaurant Menu</h1>
+    <div id="food-list"></div>
+    <hr />
+    <input type="email" id="userEmail" placeholder="Your Email" />
+    <button onclick="payNow()">Pay Now (₦<span id="total">0</span>)</button>
+
+    <script>
+      let total = 0;
+
+      fetch("http://localhost:3000/menu")
+        .then((res) => res.json())
+        .then((data) => {
+          const list = document.getElementById("food-list");
+
+          if (data.length === 0) {
+            list.innerHTML = "No food found in database.";
+            return;
+          }
+          data.forEach((item) => {
+            list.innerHTML += `<p>${item.name} - ₦${item.price} 
+                        <button onclick="add(${item.price})">Add</button></p>`;
+          });
+        });
+
+      function add(price) {
+        total += price;
+        document.getElementById("total").innerText = total;
+      }
+
+      async function payNow() {
+        const email = document.getElementById("userEmail").value;
+        const res = await fetch("http://localhost:3000/checkout", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, total }),
+        });
+        const data = await res.json();
+        if (data.url) {
+          window.location.href = data.url;
+        } else {
+          alert("Redirect URL not found in response");
+        }
+      }
+    </script>
+  </body>
+</html>
