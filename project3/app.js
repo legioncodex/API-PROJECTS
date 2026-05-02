@@ -10,7 +10,7 @@ const twilio = require("twilio")(
 
 const app = express();
 app.use(express.json());
-// app.use(express.static("public"));
+app.use(express.static("public"));
 
 const weatherSchema = new mongoose.Schema({
   city: { type: String, unique: true, lowercase: true },
@@ -32,7 +32,8 @@ const Subscription = mongoose.model("Subscription", subSchema);
 
 mongoose
   .connect(process.env.MONGO_URI)
-  .then(() => console.log("MongoDB Ready"));
+  .then(() => console.log("MongoDB Ready"))
+  .catch((err) => console.error("MongoDB Connection Error: ", err.message));
 
 app.get("/weather/:city", async (req, res) => {
   const city = req.params.city.toLowerCase();
