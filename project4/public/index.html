@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HireMe</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-gray-50">
+    <nav class="bg-white shadow-sm p-4 flex justify-between">
+      <h1 class="text-xl font-bold text-blue-700">HireMe.ng</h1>
+      <div class="flex gap-2">
+        <button
+          onclick="toggleRegisterModal()"
+          class="border border-blue-600 text-blue-600 px-4 py-2 rounded"
+        >
+          Register
+        </button>
+        <button
+          onclick="toggleModal()"
+          class="bg-blue-600 text-white px-4 py-2 rounded"
+        >
+          Post a Job
+        </button>
+      </div>
+    </nav>
+
+    <!-- Register Modal -->
+    <div
+      id="registerModal"
+      class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center p-4"
+    >
+      <div class="bg-white p-8 rounded-lg w-full max-w-md">
+        <h2 class="text-2xl font-bold mb-4">Create Account</h2>
+        <form id="registerForm" class="space-y-4">
+          <input
+            type="text"
+            id="regName"
+            placeholder="Full Name"
+            class="w-full border p-2 rounded"
+            required
+          />
+          <input
+            type="email"
+            id="regEmail"
+            placeholder="Email"
+            class="w-full border p-2 rounded"
+            required
+          />
+          <input
+            type="password"
+            id="regPassword"
+            placeholder="Password"
+            class="w-full border p-2 rounded"
+            required
+          />
+          <select id="regRole" class="w-full border p-2 rounded">
+            <option value="candidate">Candidate (Looking for work)</option>
+            <option value="employer">Employer (Posting jobs)</option>
+          </select>
+          <button
+            type="submit"
+            class="w-full bg-green-600 text-white p-2 rounded"
+          >
+            Sign Up
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Post Job Modal -->
+    <div
+      id="postJobModal"
+      class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center p-4"
+    >
+      <div class="bg-white p-8 rounded-lg w-full max-w-md">
+        <h2 class="text-2xl font-bold mb-4">Post a New Job</h2>
+        <form id="jobForm" class="space-y-4">
+          <input
+            type="text"
+            id="jobTitle"
+            placeholder="Job Title"
+            class="w-full border p-2 rounded"
+            required
+          />
+          <input
+            type="text"
+            id="jobLoc"
+            placeholder="Location"
+            class="w-full border p-2 rounded"
+            required
+          />
+          <input
+            type="text"
+            id="jobSalary"
+            placeholder="Salary (e.g. 200k - 300k)"
+            class="w-full border p-2 rounded"
+          />
+          <textarea
+            id="jobDesc"
+            placeholder="Description"
+            class="w-full border p-2 rounded"
+            required
+          ></textarea>
+          <div class="flex gap-2">
+            <button
+              type="button"
+              onclick="toggleModal()"
+              class="flex-1 bg-gray-200 p-2 rounded"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              class="flex-1 bg-blue-600 text-white p-2 rounded"
+            >
+              Submit
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Apply Modal -->
+    <div
+      id="applyModal"
+      class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center p-4"
+    >
+      <div class="bg-white p-8 rounded-lg w-full max-w-md">
+        <h2 id="applyTitle" class="text-2xl font-bold mb-4">Apply for Job</h2>
+        <form id="applyForm" class="space-y-4">
+          <input type="hidden" id="applyJobId" />
+          <label class="block text-sm font-medium">Upload CV (PDF)</label>
+          <input
+            type="file"
+            id="cvFile"
+            accept=".pdf"
+            class="w-full border p-2 rounded"
+            required
+          />
+          <button
+            type="submit"
+            class="w-full bg-blue-600 text-white p-2 rounded"
+          >
+            Submit Application
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <main class="max-w-4xl mx-auto py-10">
+      <!-- Search Bar -->
+      <div class="bg-white p-6 rounded-lg shadow-md flex gap-4 mb-10">
+        <input
+          id="keyword"
+          type="text"
+          placeholder="Job title or skill..."
+          class="flex-1 border p-2 rounded"
+        />
+        <input
+          id="location"
+          type="text"
+          placeholder="Lagos, Abuja..."
+          class="flex-1 border p-2 rounded"
+        />
+        <button
+          onclick="searchJobs()"
+          class="bg-blue-600 text-white px-8 py-2 rounded"
+        >
+          Search
+        </button>
+      </div>
+
+      <!-- Job List -->
+      <div id="jobList" class="space-y-4">
+        <!-- Jobs will appear here -->
+      </div>
+    </main>
+    <script>
+      function toggleRegisterModal() {
+        const modal = document.getElementById("registerModal");
+        modal.classList.toggle("hidden");
+        modal.classList.toggle("flex");
+      }
+      document.getElementById("registerForm").onsubmit = async (e) => {
+        e.preventDefault();
+        const data = {
+          name: document.getElementById("regName").value,
+          email: document.getElementById("regEmail").value,
+          password: document.getElementById("regPassword").value,
+          role: document.getElementById("regRole").value,
+        };
+
+        const res = await fetch("/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        });
+
+        if (res.ok) {
+          const user = await res.json();
+          alert(`Account created! Your ID is: ${user.id}`);
+          localStorage.setItem("userId", user.id); // Save for later
+          document.getElementById("registerModal").classList.add("hidden");
+        }
+      };
+
+      async function searchJobs() {
+        const key = document.getElementById("keyword").value;
+        const loc = document.getElementById("location").value;
+        const res = await fetch(`/jobs?keyword=${key}&location=${loc}`);
+        const jobs = await res.json();
+
+        const container = document.getElementById("jobList");
+
+        if (jobs.length === 0) {
+          container.innerHTML = `<p class="text-center text-gray-500">No jobs found. Try posting one!</p>`;
+          return;
+        }
+        container.innerHTML = jobs
+          .map(
+            (job) => `
+                        <div class="bg-white p-6 rounded-lg shadow hover:border-blue-400 border-2 border-transparent transition cursor-pointer">
+                            <h2 class="text-xl font-bold">${job.title}</h2>
+                            <p class="text-gray-500">${job.location} • ${job.salary_range}</p>
+                            <button onclick="openApplyModal(${job.id})" class="mt-4 text-blue-600 font-semibold">
+                                View Details & Apply →
+                            </button>
+                        </div>
+                    `,
+          )
+          .join("");
+      }
+
+      searchJobs();
+
+      function toggleModal() {
+        const modal = document.getElementById("postJobModal");
+        modal.classList.toggle("hidden");
+        modal.classList.toggle("flex");
+      }
+
+      document.getElementById("jobForm").onsubmit = async (e) => {
+        e.preventDefault();
+
+        const savedId = localStorage.getItem("userId") || 1;
+
+        const data = {
+          title: document.getElementById("jobTitle").value,
+          location: document.getElementById("jobLoc").value,
+          salary_range: document.getElementById("jobSalary").value,
+          description: document.getElementById("jobDesc").value,
+          employer_id: savedId,
+        };
+
+        const res = await fetch("/jobs", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        });
+
+        if (res.ok) {
+          alert("Job posted!");
+          toggleModal();
+          searchJobs(); // Refresh the list
+        }
+      };
+
+      let selectedJobId = null;
+
+      function openApplyModal(jobId) {
+        selectedJobId = jobId;
+        const modal = document.getElementById("applyModal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      }
+
+      document.getElementById("applyForm").onsubmit = async (e) => {
+        e.preventDefault();
+
+        const formData = new FormData();
+        const fileField = document.getElementById("cvFile");
+        const userId = localStorage.getItem("userId") || 1; // Use the registered ID
+
+        formData.append("cv", fileField.files[0]);
+        formData.append("candidateId", userId);
+
+        const res = await fetch(`/jobs/${selectedJobId}/apply`, {
+          method: "POST",
+          body: formData, // Note: Do NOT set Content-Type header when using FormData
+        });
+
+        if (res.ok) {
+          alert("Application sent and email triggered!");
+          document.getElementById("applyModal").classList.add("hidden");
+        } else {
+          alert("Upload failed. Check terminal for Cloudinary errors.");
+        }
+      };
+    </script>
+  </body>
+</html>
