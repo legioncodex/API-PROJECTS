@@ -7,3 +7,4 @@
 ./project2/.env
 ./project3/.env
 ./project4/.env
+*.env
